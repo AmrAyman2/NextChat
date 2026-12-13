@@ -42,11 +42,21 @@ jobs:
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - name: Download artifact from build job
         uses: actions/download-artifact@v4
         with:
           name: node-app
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_C54577EB10A643478A7D0B3CED074092 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_5EC6EB62C620493F96FDBE608B7D798A }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_37B05070FA8E4B01A942B70250135789 }}
 
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
@@ -55,4 +65,3 @@ jobs:
           app-name: 'nextchat'
           slot-name: 'Production'
           package: .
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_YOUR_SECRET_SUFFIX }}
