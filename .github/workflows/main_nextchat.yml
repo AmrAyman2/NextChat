@@ -1,4 +1,4 @@
-name: Build and deploy NextChat to Azure Web App 
+name: Build and deploy NextChat to Azure Web App
 
 on:
   push:
@@ -22,11 +22,16 @@ jobs:
         run: |
           yarn install --frozen-lockfile
           yarn build
-          cp -r public .next/standalone/
-          cp -r .next/static .next/standalone/.next/
+          mkdir -p deploy-pkg
+          cp -r .next/standalone/. deploy-pkg/
+          APP_DIR=$(dirname $(find deploy-pkg -name "server.js" ! -path "*/node_modules/*" | head -n 1))
+          cp -r public "$APP_DIR/"
+          mkdir -p "$APP_DIR/.next"
+          cp -r .next/static "$APP_DIR/.next/"
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: node-app
-          path: .next/standalone
+          path: deploy-pkg
+          include-hidden-files: true
